@@ -5329,7 +5329,11 @@ false;
                 if (!string.IsNullOrEmpty(literal)) return literal;
             }
 
-            string? invariant = scriptText["InvariantLiteralString"]?.GetValue<string>();
+            string? invariant = null;
+            if (scriptText["InvariantLiteralString"] is JsonValue invariantValue)
+                invariant = invariantValue.GetValue<string>();
+            else if (scriptText["InvariantLiteralString"] is JsonObject invariantObj)
+                invariant = invariantObj["Value"]?.GetValue<string>();
             if (!string.IsNullOrEmpty(invariant)) return invariant;
 
             return null;
