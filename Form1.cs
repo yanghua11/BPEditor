@@ -5257,11 +5257,11 @@ false;
         {
             return expressionType switch
             {
-                "IntConst" or "IntConstByte" => expressionObj["Value"]?.GetValue<int>(),
+                "IntConst" or "IntConstByte" => ResolveIntConstValue(expressionObj["Value"]),
                 "IntZero" => 0,
                 "IntOne" => 1,
-                "FloatConst" => expressionObj["Value"]?.GetValue<float>(),
-                "DoubleConst" => expressionObj["Value"]?.GetValue<double>(),
+                "FloatConst" => ResolveFloatConstValue(expressionObj["Value"]),
+                "DoubleConst" => ResolveDoubleConstValue(expressionObj["Value"]),
                 "ByteConst" => expressionObj["Value"]?.ToJsonString().Trim('"'),
                 "StringConst" or "NameConst" => expressionObj["Value"]?.GetValue<string>(),
                 "TextConst" => ResolveEditableTextConstValue(expressionObj),
@@ -5269,6 +5269,45 @@ false;
                 "False" => false,
                 _ => null
             };
+        }
+
+        private static int? ResolveIntConstValue(JsonNode? valueNode)
+        {
+            if (valueNode is JsonValue value)
+            {
+                if (value.TryGetValue<int>(out int intValue))
+                    return intValue;
+                if (value.TryGetValue<string>(out string? strValue) &&
+                    int.TryParse(strValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedInt))
+                    return parsedInt;
+            }
+            return null;
+        }
+
+        private static float? ResolveFloatConstValue(JsonNode? valueNode)
+        {
+            if (valueNode is JsonValue value)
+            {
+                if (value.TryGetValue<float>(out float floatValue))
+                    return floatValue;
+                if (value.TryGetValue<string>(out string? strValue) &&
+                    float.TryParse(strValue, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsedFloat))
+                    return parsedFloat;
+            }
+            return null;
+        }
+
+        private static double? ResolveDoubleConstValue(JsonNode? valueNode)
+        {
+            if (valueNode is JsonValue value)
+            {
+                if (value.TryGetValue<double>(out double doubleValue))
+                    return doubleValue;
+                if (value.TryGetValue<string>(out string? strValue) &&
+                    double.TryParse(strValue, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDouble))
+                    return parsedDouble;
+            }
+            return null;
         }
 
         private static string? ResolveEditableTextConstValue(JsonObject expressionObj)
